@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+<key>CFBundleDevelopmentRegion</key><string>en</string>
+<key>CFBundleDisplayName</key><string>JobHunter Quick Add</string>
+<key>CFBundleExecutable</key><string>JobHunterSafari</string>
+<key>CFBundleIdentifier</key><string>com.jobhunter.native.SafariExtension</string>
+<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+<key>CFBundleName</key><string>JobHunter Quick Add</string>
+<key>CFBundlePackageType</key><string>XPC!</string>
+<key>CFBundleShortVersionString</key><string>1.0.1</string>
+<key>CFBundleVersion</key><string>2</string>
+<key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>NSHumanReadableDescription</key><string>Send the current job posting to JobHunter's Quick Add form.</string>
+<key>NSExtension</key>
+<dict>
+  <key>NSExtensionPointIdentifier</key><string>com.apple.Safari.web-extension</string>
+  <key>NSExtensionPrincipalClass</key><string>JobHunterSafari.SafariWebExtensionHandler</string>
+</dict>
+</dict>
+</plist>

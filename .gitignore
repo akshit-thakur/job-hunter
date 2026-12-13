@@ -1,0 +1,14 @@
+.build/
+**/.swiftpm/xcode/xcuserdata/
+*.xcuserstate
+.DS_Store
+
+# web app runtime data
+web/.venv/
+web/db/*.db
+web/db/*.db-*
+web/uploads/
+web/backups/
+__pycache__/
+.pytest_cache/
+.env

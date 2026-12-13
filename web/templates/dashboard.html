@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Dashboard - Job Tracker{% endblock %}
+{% block content %}
+{{ ui.page_header("Dashboard", "Week: " ~ metrics.week_start ~ " to " ~ metrics.week_end, "Add Application", "/applications/new") }}
+{% if restored is not none %}
+<div class="alert alert-success py-2">
+  Backup restored: {{ restored }} application{% if restored != 1 %}s{% endif %}.
+  {% if previous_store %}The previous data was kept in <code>{{ previous_store }}</code> in the backups folder.{% endif %}
+</div>
+{% endif %}
+
+<section class="panel weekly-progress mb-3" aria-label="Weekly progress">
+  <div class="weekly-progress-label">{{ metrics.submitted_this_week }} of {{ metrics.weekly_target }} applications this week</div>
+  <div class="progress" role="progressbar" aria-valuenow="{{ metrics.submitted_this_week }}" aria-valuemin="0" aria-valuemax="{{ metrics.weekly_target }}" aria-label="{{ metrics.submitted_this_week }} of {{ metrics.weekly_target }} applications this week">
+    <div class="progress-bar" style="width: {{ metrics.weekly_progress_percent }}%"></div>
+  </div>
+</section>
+
+<div class="metric-grid mb-3">
+  <div class="metric metric-blue"><div class="label">Submitted This Week</div><div class="value">{{ metrics.submitted_this_week }}</div></div>
+  <div class="metric metric-amber"><div class="label">Remaining This Week</div><div class="value">{{ metrics.remaining_this_week }}</div></div>
+  <div class="metric metric-indigo"><div class="label">Total Applications</div><div class="value">{{ metrics.total_applications }}</div></div>
+  <div class="metric metric-green"><div class="label">Active Applications</div><div class="value">{{ metrics.active_applications }}</div></div>
+  <div class="metric metric-slate"><div class="label">Applied</div><div class="value">{{ metrics.applied_applications }}</div></div>
+  <div class="metric metric-cyan"><div class="label">Interviewing</div><div class="value">{{ metrics.interviewing_applications }}</div></div>
+  <div class="metric metric-red"><div class="label">Rejected Applications</div><div class="value">{{ metrics.rejected_applications }}</div></div>
+  <div class="metric metric-cyan"><div class="label">Closed Applications</div><div class="value">{{ metrics.closed_applications }}</div></div>
+</div>
+
+<div class="dashboard-breakdown-grid">
+  {% set total_count = metrics.total_applications if metrics.total_applications else 1 %}
+  {% for column in [
+    [("Status Breakdown", metrics.status_breakdown), ("Work Mode Breakdown", metrics.work_mode_breakdown)],
+    [("Source Breakdown", metrics.source_breakdown), ("Location Breakdown", metrics.location_breakdown_page)],
+    [("Last 10 Applications", recent_applications)]
+  ] %}
+  <div class="dashboard-breakdown-column">
+  {% for title, rows in column %}
+    <section class="panel dashboard-breakdown{% if title == 'Last 10 Applications' %} recent-applications-card{% endif %}">
+      <h2 class="section-title">{{ title }}{% if title == 'Last 10 Applications' %} <a class="section-title-link" href="/applications">View all</a>{% endif %}</h2>
+      <div class="breakdown-list">
+        {% for row in rows %}
+        {% if title == 'Last 10 Applications' %}
+        <a class="breakdown-row recent-application-row" href="/applications/{{ row.id }}?return_to=%2F"><span>{{ row.company }} — {{ row.role_title }}</span><strong>{{ row.applied_date or row.updated_at[:10] }}</strong></a>
+        {% else %}
+        <div class="breakdown-row">
+          <div class="breakdown-heading"><span>{{ row.label if title == 'Location Breakdown' else row.label|label }}</span><strong>{{ row.count }}</strong></div>
+          <div class="breakdown-track"><span style="width: {{ (row.count / total_count * 100)|round(0) }}%"></span></div>
+        </div>
+        {% endif %}
+        {% else %}
+        <div class="text-muted">No data yet.</div>
+        {% endfor %}
+      </div>
+      {% if title == 'Location Breakdown' and metrics.location_page_count > 1 %}
+      <nav class="dashboard-pagination" aria-label="Location breakdown pages">
+        {% for page in range(1, metrics.location_page_count + 1) %}<a href="/?location_page={{ page }}"{% if page == metrics.location_page %} aria-current="page"{% endif %}>{{ page }}</a>{% endfor %}
+      </nav>
+      {% endif %}
+    </section>
+  {% endfor %}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

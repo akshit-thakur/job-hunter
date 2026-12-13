@@ -1,0 +1,27 @@
+services:
+  job-tracker:
+    build: .
+    restart: unless-stopped
+    ports:
+      # Host-only bind: the app is reachable only from this machine at
+      # http://127.0.0.1:${PORT:-9000}.
+      - "127.0.0.1:${PORT:-9000}:9000"
+    environment:
+      - TZ=Asia/Kolkata
+      - WEEKLY_TARGET=${WEEKLY_TARGET:-25}
+      - DATABASE_PATH=/data/job_tracker.db
+      - UPLOADS_DIR=/srv/app/uploads
+      - BACKUPS_DIR=/srv/app/backups
+      - HOST=0.0.0.0
+      - PORT=9000
+      - JOB_TRACKER_SKIP_VENV=1
+    command: ["./start.sh"]
+    volumes:
+      # Bind mounts so the data persists on the host across container
+      # recreation (same paths as bare-metal ./start.sh):
+      #   ./db/job_tracker.db  SQLite database
+      #   ./uploads/           screenshots
+      #   ./backups/           complete backups and previous stores kept by restore
+      - ./db:/data
+      - ./uploads:/srv/app/uploads
+      - ./backups:/srv/app/backups

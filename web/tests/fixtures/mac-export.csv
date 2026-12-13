@@ -1,0 +1,13 @@
+company,role_title,location,work_mode,source,jd_url,salary_min,salary_max,status,job_description,applied_date,notes,created_at,updated_at,inactive_at
+Mac Co 10,Role 10,,remote,other,https://jobs.example/mac/10,,,applied,,2026-10-10,,2026-11-25T21:00:56+05:30,2026-11-25T21:00:56+05:30,
+Mac Co 9,Role 9,Bengaluru,unknown,network,https://jobs.example/mac/9,,,saved,,,,2026-11-25T21:00:56+05:30,2026-11-25T21:00:56+05:30,
+Mac Co 8,Role 8,,freelance,upwork,https://jobs.example/mac/8,,,closed,,2026-10-18,,2026-11-25T21:00:56+05:30,2026-11-25T21:00:56+05:30,
+Mac Co 7,Role 7,Bengaluru,onsite,company_portal,https://jobs.example/mac/7,,,withdrawn,,2026-10-17,,2026-11-25T21:00:56+05:30,2026-11-25T21:00:56+05:30,
+Mac Co 6,Role 6,,hybrid,indeed,https://jobs.example/mac/6,,,rejected,,2026-10-16,,2026-11-25T21:00:56+05:30,2026-11-25T21:00:56+05:30,
+Mac Co 5,Role 5,Bengaluru,remote,naukri,https://jobs.example/mac/5,,,offer,,2026-10-15,,2026-11-25T21:00:56+05:30,2026-11-25T21:00:56+05:30,
+Mac Co 4,Role 4,,unknown,recruiter,https://jobs.example/mac/4,,,final_round,,2026-10-14,,2026-11-25T21:00:56+05:30,2026-11-25T21:00:56+05:30,
+Mac Co 3,Role 3,Bengaluru,freelance,job_board,https://jobs.example/mac/3,,,tech_round,,2026-10-13,,2026-11-25T21:00:56+05:30,2026-11-25T21:00:56+05:30,
+Mac Co 2,Role 2,,onsite,referral,https://jobs.example/mac/2,,,hr_screen,,2026-10-12,,2026-11-25T21:00:56+05:30,2026-11-25T21:00:56+05:30,2026-11-25T21:00:56+05:30
+Mac Co 1,"	=HYPERLINK(""x"")",Bengaluru,hybrid,company_site,https://jobs.example/mac/1,,,applied,,2026-10-11,"	+cmd, -minus, @at",2026-11-25T21:00:56+05:30,2026-11-25T21:00:56+05:30,
+Mac Co 0,Role 0,,remote,linkedin,https://jobs.example/mac/0,1200000,1800000,saved,	=SUM(A1:A2),,"first line
+second line",2026-11-25T21:00:56+05:30,2026-11-25T21:00:56+05:30,

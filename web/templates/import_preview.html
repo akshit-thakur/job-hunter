@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Review Import - Job Tracker{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>Review import</h1><p class="page-subtitle">No records have been changed yet.</p></div></div>
+{% if preview.errors %}<div class="alert alert-warning"><strong>{{ preview.errors|length }} row(s) need attention.</strong><ul>{% for error in preview.errors %}<li>{{ error }}</li>{% endfor %}</ul></div>{% endif %}
+<section class="panel">
+  <p>{{ preview.rows|length }} valid row(s), {{ preview.error_rows }} row(s) with errors (not imported), {{ preview.skipped }} blank row(s).</p>
+  <form method="post" action="/applications/import/commit"><input type="hidden" name="token" value="{{ token }}"><div class="table-responsive"><table class="table"><thead><tr><th>Row</th><th>Action</th><th>Company</th><th>Role</th><th>Status</th><th>Proposed changes</th></tr></thead><tbody>
+  {% for item in preview.rows %}<tr><td>{{ item.row }}</td><td>{{ item.action }}</td><td>{{ item.company }}</td><td>{{ item.role_title }}</td><td>{{ item.status|label }}</td><td>{% if item.changes %}<ul>{% for field, change in item.changes.items() %}<li>{{ field }}: {{ change.before if change.before is not none else "empty" }} → {{ change.after if change.after is not none else "empty" }}{% if change.depends_on %} <span class="text-muted">({% if change.depends_on == "status" %}today, because the status changes{% else %}inferred from the job URL{% endif %}{% if item.changes[change.depends_on] and item.changes[change.depends_on].replacement_required %}; applied only if the {{ change.depends_on }} replacement is approved too{% endif %})</span>{% endif %}{% if change.replacement_required %} <label><input type="checkbox" name="replace_{{ item.row }}_{{ field }}"> approve replacement</label>{% endif %}</li>{% endfor %}</ul>{% else %}No changes.{% endif %}<label class="d-block"><input type="checkbox" name="skip_row_{{ item.row }}"> skip this row</label></td></tr>{% endfor %}
+  </tbody></table></div><button class="btn btn-primary" type="submit" {% if not preview.rows %}disabled{% endif %}>Commit import</button></form>
+  <form method="post" action="/applications/import/cancel/{{ token }}" class="d-inline"><button class="btn btn-outline-secondary" type="submit">Cancel</button></form>
+</section>
+{% endblock %}

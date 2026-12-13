@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}{{ title }} - Job Tracker{% endblock %}
+{% block content %}
+{{ ui.page_header(title) }}
+<div class="alert alert-danger py-2">{{ message }}</div>
+<a class="btn btn-outline-secondary" href="/">Back to Dashboard</a>
+{% endblock %}

@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Applications - Job Tracker{% endblock %}
+{% block body_attrs %}{% if duplicate_last_url %} data-duplicate-last-url="{{ duplicate_last_url }}"{% endif %}{% endblock %}
+{% block content %}
+{% if import_summary %}
+<div class="alert alert-success py-2">
+  Import complete:
+  <strong>{{ import_summary.created }}</strong> created,
+  <strong>{{ import_summary.updated }}</strong> updated,
+  <strong>{{ import_summary.skipped }}</strong> skipped,
+  <strong>{{ import_summary.errors }}</strong> with errors.
+  {% if import_summary.not_applied %}<br>{{ import_summary.not_applied }} proposed change{% if import_summary.not_applied != 1 %}s were{% else %} was{% endif %} not applied because the job URL replacement {% if import_summary.not_applied != 1 %}they were{% else %}it was{% endif %} inferred from was declined.{% endif %}
+</div>
+{% endif %}
+
+<div class="page-header applications-page-header">
+  <div>
+    <h1>Applications</h1>
+    {% if duplicate_last_url %}<div class="page-subtitle">⌘⇧D duplicate last</div>{% endif %}
+  </div>
+  <div class="page-actions applications-page-actions">
+<details class="header-tool">
+  <summary>Search &amp; filters</summary>
+<form class="filters header-tool-panel" method="get" action="/applications">
+  <div class="filter-grid">
+  <div class="filter-search">
+    <label class="visually-hidden" for="application-search">Search applications</label>
+    <input class="form-control" id="application-search" name="q" value="{{ filters.q }}" placeholder="Search company, role, or location">
+  </div>
+  <div>
+    <label class="visually-hidden" for="application-status">Status</label>
+  <select class="form-select color-coded-select" id="application-status" name="status" data-color-kind="status">
+      <option value="">All statuses</option>
+      {% for item in statuses %}{{ ui.coded_option("status", item, filters.status == item) }}{% endfor %}
+    </select>
+  </div>
+  <div>
+    <label class="visually-hidden" for="application-source">Source</label>
+    <select class="form-select color-coded-select" id="application-source" name="source" data-color-kind="source">
+      <option value="">All sources</option>
+      {% for item in sources %}{{ ui.coded_option("source", item, filters.source == item) }}{% endfor %}
+    </select>
+  </div>
+  <div>
+    <label class="visually-hidden" for="application-work-mode">Work mode</label>
+    <select class="form-select color-coded-select" id="application-work-mode" name="work_mode" data-color-kind="mode">
+      <option value="">All work modes</option>
+      {% for item in work_modes %}{{ ui.coded_option("mode", item, filters.work_mode == item) }}{% endfor %}
+    </select>
+  </div>
+  <div>
+    <label class="visually-hidden" for="application-sort">Sort applications</label>
+    <select class="form-select" id="application-sort" name="sort">
+      <option value="applied_status_updated" {% if filters.sort == "applied_status_updated" %}selected{% endif %}>Applied date, then status</option>
+      <option value="updated_desc" {% if filters.sort == "updated_desc" %}selected{% endif %}>Recently updated</option>
+      <option value="applied_desc" {% if filters.sort == "applied_desc" %}selected{% endif %}>Applied date</option>
+      <option value="company_asc" {% if filters.sort == "company_asc" %}selected{% endif %}>Company</option>
+      <option value="location_asc" {% if filters.sort == "location_asc" %}selected{% endif %}>Location</option>
+      <option value="status_asc" {% if filters.sort == "status_asc" %}selected{% endif %}>Status</option>
+    </select>
+  </div>
+  <div>
+    <label class="visually-hidden" for="application-visibility">Visibility</label>
+    <select class="form-select" id="application-visibility" name="visibility">
+      <option value="active" {% if filters.visibility == "active" %}selected{% endif %}>Active</option>
+      <option value="inactive" {% if filters.visibility == "inactive" %}selected{% endif %}>Inactive</option>
+      <option value="all" {% if filters.visibility == "all" %}selected{% endif %}>All</option>
+    </select>
+  </div>
+  <div class="filter-actions">
+    <button class="btn btn-sm btn-secondary" type="submit">Apply</button>
+    <a class="btn btn-outline-secondary" href="/applications?reset=1">Clear</a>
+  </div>
+  </div>
+</form>
+</details>
+
+<details class="header-tool">
+  <summary>Import</summary>
+<form class="header-tool-panel import-panel" method="post" action="/applications/import?return_to={{ list_url|urlencode }}" enctype="multipart/form-data">
+  <label class="visually-hidden" for="applications-import-file">CSV or JSON file</label>
+  <input class="form-control form-control-sm" id="applications-import-file" name="file" type="file" accept=".csv,.json,text/csv,application/json" required>
+  <button class="btn btn-sm btn-secondary" type="submit">Import</button>
+</form>
+</details>
+
+<details id="bulk-edit-panel" class="header-tool">
+  <summary>Bulk edit</summary>
+<form id="bulk-update-form" class="bulk-edit-bar header-tool-panel" method="post" action="/applications/bulk-update">
+  <input type="hidden" name="q" value="{{ filters.q }}"><input type="hidden" name="filter_status" value="{{ filters.status }}"><input type="hidden" name="filter_source" value="{{ filters.source }}"><input type="hidden" name="filter_work_mode" value="{{ filters.work_mode }}"><input type="hidden" name="filter_sort" value="{{ filters.sort }}"><input type="hidden" name="filter_visibility" value="{{ filters.visibility }}">
+  <span class="bulk-edit-label">Update selected applications</span>
+  <select class="form-select form-select-sm color-coded-select" name="status" aria-label="Bulk status" data-color-kind="status">
+    <option value="">Keep status</option>
+    {% for item in statuses %}{{ ui.coded_option("status", item) }}{% endfor %}
+  </select>
+  <select class="form-select form-select-sm color-coded-select" name="source" aria-label="Bulk source" data-color-kind="source">
+    <option value="">Keep source</option>
+    {% for item in sources %}{{ ui.coded_option("source", item) }}{% endfor %}
+  </select>
+  <select class="form-select form-select-sm color-coded-select" name="work_mode" aria-label="Bulk work mode" data-color-kind="mode">
+    <option value="">Keep work mode</option>
+    {% for item in work_modes %}{{ ui.coded_option("mode", item) }}{% endfor %}
+  </select>
+  <button class="btn btn-sm btn-secondary" type="submit">Update selected</button>
+  <button class="btn btn-sm btn-link" id="bulk-mode-cancel" type="button">Close</button>
+</form>
+</details>
+<a class="btn btn-sm btn-primary" href="/applications/new?return_to={{ list_url|urlencode }}">Add Application</a>
+  </div>
+</div>
+
+<div class="application-list-summary" aria-live="polite">
+  <span>{{ applications|length }} result{% if applications|length != 1 %}s{% endif %}</span>
+  {% if filters.q %}<a class="filter-chip" href="{{ filter_remove_urls.q }}" data-filter-remove="q">Search: {{ filters.q }} <span aria-hidden="true">×</span></a>{% endif %}
+  {% if filters.status %}<a class="filter-chip" href="{{ filter_remove_urls.status }}" data-filter-remove="status">Status: {{ filters.status|label }} ×</a>{% endif %}
+  {% if filters.source %}<a class="filter-chip" href="{{ filter_remove_urls.source }}" data-filter-remove="source">Source: {{ filters.source|label }} ×</a>{% endif %}
+  {% if filters.work_mode %}<a class="filter-chip" href="{{ filter_remove_urls.work_mode }}" data-filter-remove="work_mode">Mode: {{ filters.work_mode|label }} ×</a>{% endif %}
+  {% if filters.visibility != 'active' %}<a class="filter-chip" href="{{ filter_remove_urls.visibility }}" data-filter-remove="visibility">Visibility: {{ filters.visibility }} ×</a>{% endif %}
+</div>
+{{ ui.applications_table(applications, list_url=list_url) }}
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Restore Backup - Job Tracker{% endblock %}
+{% block content %}
+{{ ui.page_header("Restore Backup", "Replace the current data with a complete backup") }}
+
+{% if errors %}
+<div class="alert alert-danger py-2">
+  <ul class="mb-0">{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<div class="alert alert-warning">
+  <strong>Restoring replaces everything.</strong>
+  All current applications, activity and screenshots are replaced by the contents of the backup.
+  The current data is not deleted now: it is moved to a <code>previous-&lt;time&gt;</code> folder in the backups folder. The newest {{ retention }} such folders are kept; older ones are removed when a new one is made.
+  The backup is checked first (checksums and database integrity); if the check fails, nothing changes.
+  Only ZIP files made with <a href="/backup.zip">Complete Backup</a> in this web app can be restored; macOS app backups are a different format.
+</div>
+
+<form method="post" action="/backup/restore" enctype="multipart/form-data" class="panel form-compact">
+  <div class="mb-3">
+    <label class="form-label" for="backup-file">Backup ZIP</label>
+    <input class="form-control" id="backup-file" name="file" type="file" accept=".zip,application/zip" required>
+  </div>
+  <div class="form-check mb-3">
+    <input class="form-check-input" id="restore-confirm" name="confirm" type="checkbox" value="1" required>
+    <label class="form-check-label" for="restore-confirm">I understand that the current data will be replaced.</label>
+  </div>
+  <button class="btn btn-danger" type="submit">Restore backup</button>
+  <a class="btn btn-outline-secondary" href="/">Cancel</a>
+</form>
+{% endblock %}

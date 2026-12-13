@@ -1,0 +1,8 @@
+{
+  "name": "com.jobhunter.native",
+  "description": "JobHunter native quick capture bridge",
+  "path": "HOST_EXECUTABLE",
+  "type": "stdio",
+  "allowed_extensions": ["job-tracker-quick-add@local"],
+  "allowed_origins": ["chrome-extension://REPLACE_WITH_EXTENSION_ID/"]
+}

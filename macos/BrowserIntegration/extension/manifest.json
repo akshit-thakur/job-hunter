@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "JobHunter Quick Add",
+  "version": "2.0.0",
+  "description": "Send the current job posting to JobHunter. With Save straight away on, the app saves it; otherwise it opens in Quick Add for review.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "96": "icons/icon-96.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "Quick add application",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "64": "icons/icon-64.png"
+    }
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+J"
+      },
+      "description": "Open the quick-add form"
+    }
+  },
+  "permissions": [
+    "activeTab",
+    "nativeMessaging"
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "job-tracker-quick-add@local",
+      "strict_min_version": "127.0"
+    }
+  }
+}

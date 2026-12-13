@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}{{ application.company }} - {{ application.role_title }} - Job Tracker{% endblock %}
+{% block content %}
+{{ ui.page_header(application.company, application.role_title, None if read_only else "Edit", "/applications/" ~ application.id ~ "/edit?return_to=" ~ return_to|urlencode, "Back to List", return_to) }}
+  {% if application.inactive_at %}<div class="alert alert-warning d-flex justify-content-between"><span>This application is inactive.</span>{% if not read_only %}<form method="post" action="/applications/{{ application.id }}/reactivate"><input type="hidden" name="return_to" value="{{ return_to }}"><button class="btn btn-sm btn-primary" type="submit">Reactivate</button></form>{% endif %}</div>{% endif %}
+<nav class="application-record-nav" aria-label="Application navigation">
+  {% if previous_application_id %}<a href="/applications/{{ previous_application_id }}?return_to={{ return_to|urlencode }}">← Previous</a>{% else %}<span class="text-muted">← Previous</span>{% endif %}
+  {% if next_application_id %}<a href="/applications/{{ next_application_id }}?return_to={{ return_to|urlencode }}">Next →</a>{% else %}<span class="text-muted">Next →</span>{% endif %}
+</nav>
+
+<section class="panel application-detail{% if application.status in ['rejected', 'withdrawn', 'closed'] %} application-row-muted{% endif %}">
+  <div class="detail-header">
+    <div>
+      <div class="detail-label">Status</div>
+      {{ ui.status_badge(application.status) }}
+    </div>
+    {% if not read_only %}<form method="post" action="/applications/{{ application.id }}/status" class="quick-status-form"><input type="hidden" name="return_to" value="{{ return_to }}"><label class="visually-hidden" for="detail-status">Update status</label><select id="detail-status" name="status" class="form-select form-select-sm">{% for item in statuses %}<option value="{{ item }}" {% if item == application.status %}selected{% endif %}>{{ item|label }}</option>{% endfor %}</select><button class="btn btn-sm btn-primary" type="submit">Update status</button></form>{% endif %}
+  </div>
+
+  <div class="detail-section">
+    <h2 class="detail-section-title">Application</h2>
+    <div class="detail-fields">
+      <div class="detail-item"><div class="detail-label">Location</div><div>{{ application.location or "Not specified" }}</div></div>
+      <div class="detail-item"><div class="detail-label">Work mode</div><div>{{ ui.mode_badge(application.work_mode) }}</div></div>
+    </div>
+  </div>
+
+  <div class="detail-section">
+    <h2 class="detail-section-title">Tracking</h2>
+    <div class="detail-fields">
+      <div class="detail-item"><div class="detail-label">Source</div><div>{{ ui.source_badge(application.source) }}</div></div>
+      <div class="detail-item"><div class="detail-label">Applied</div><div>{{ application.applied_date or "Not specified" }}</div></div>
+      <div class="detail-item"><div class="detail-label">Salary range</div><div>{% if application.salary_min is not none and application.salary_max is not none %}{{ application.salary_min }} - {{ application.salary_max }}{% elif application.salary_min is not none %}{{ application.salary_min }} minimum{% elif application.salary_max is not none %}{{ application.salary_max }} maximum{% else %}Not specified{% endif %}</div></div>
+      <div class="detail-item"><div class="detail-label">Job posting</div><div>{% if application.jd_url is web_url %}<a href="{{ application.jd_url }}" target="_blank" rel="noopener" aria-label="Open job posting">Open job posting <span aria-hidden="true">↗</span></a>{% elif application.jd_url %}<span class="text-break">{{ application.jd_url }}</span>{% else %}Not specified{% endif %}</div></div>
+    </div>
+  </div>
+
+  <div class="detail-section">
+    <h2 class="detail-section-title">Notes</h2>
+    <div class="detail-notes">{{ application.notes or "No notes" }}</div>
+  </div>
+
+  <div class="detail-section">
+    <h2 class="detail-section-title">Job Description</h2>
+    {% if application.job_description %}<details class="job-description"><summary>Show full job description</summary><div class="detail-notes">{{ application.job_description }}</div></details>{% else %}<div class="detail-notes">No job description</div>{% endif %}
+  </div>
+</section>
+
+<div class="detail-workflow-sections">
+<section class="panel application-images">
+  <div class="detail-section">
+    <h2 class="detail-section-title">Images</h2>
+    {% if not read_only %}
+    <form method="post" action="/applications/{{ application.id }}/images" enctype="multipart/form-data" class="image-upload-form form-compact">
+      <input type="hidden" name="return_to" value="{{ return_to }}">
+      <div class="row g-2 align-items-end">
+        <div class="col-md-9">
+          <label class="form-label" for="images">Job posting screenshots</label>
+          <input class="form-control form-control-sm" id="images" name="images" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple>
+        </div>
+        <div class="col-md-3">
+          <button class="btn btn-sm btn-primary w-100" type="submit">Upload Images</button>
+        </div>
+      </div>
+    </form>
+    {% endif %}
+  </div>
+
+  {% if images %}
+  <div class="application-image-grid screenshot-reference">
+    {% for image in images %}
+    <article class="application-image-card">
+      <a href="/uploads/{{ image.stored_path }}" target="_blank" rel="noopener" class="screenshot-thumbnail">
+        <img src="/uploads/{{ image.stored_path }}" alt="{{ image.original_filename }}">
+      </a>
+      <div class="application-image-meta">
+        <span title="{{ image.original_filename }}">{{ image.original_filename }}</span>
+        {% if not read_only %}
+        <form method="post" action="/applications/{{ application.id }}/images/{{ image.id }}/{% if image.inactive_at %}reactivate{% else %}delete{% endif %}">
+          <input type="hidden" name="return_to" value="{{ return_to }}">
+          <button class="btn btn-sm btn-outline-danger" type="submit">{% if image.inactive_at %}Reactivate{% else %}Mark inactive{% endif %}</button>
+        </form>
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="text-muted mb-0">No images yet.</p>
+  {% endif %}
+</section>
+
+<section class="panel application-activity">
+  <div class="detail-section">
+    <h2 class="detail-section-title">Activity</h2>
+    {% if not read_only %}
+    <div class="quick-event-actions">
+      {% for event_type, label in [
+        ("follow_up_sent", "Followed up"),
+        ("reply_received", "Got reply"),
+        ("interview_scheduled", "Interview scheduled"),
+        ("rejected", "Rejected"),
+        ("offer_received", "Offer")
+      ] %}
+      <form method="post" action="/applications/{{ application.id }}/events" class="d-inline">
+        <input type="hidden" name="return_to" value="{{ return_to }}">
+        <input type="hidden" name="event_type" value="{{ event_type }}">
+        <button class="btn btn-sm btn-outline-secondary" type="submit">{{ label }}</button>
+      </form>
+      {% endfor %}
+    </div>
+
+    <form method="post" action="/applications/{{ application.id }}/events" class="activity-form form-compact">
+      <input type="hidden" name="return_to" value="{{ return_to }}">
+      <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+          <label class="form-label" for="event_type">Activity</label>
+          <select class="form-select form-select-sm" id="event_type" name="event_type">
+            {% for event_type in event_types %}
+            <option value="{{ event_type }}">{{ event_type|label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-5">
+          <label class="form-label" for="note">Note</label>
+          <input class="form-control form-control-sm" id="note" name="note" placeholder="Optional update">
+        </div>
+        <div class="col-md-4">
+          <button class="btn btn-sm btn-primary w-100" type="submit">Add Activity</button>
+        </div>
+      </div>
+    </form>
+    {% endif %}
+  </div>
+
+  <div class="activity-timeline">
+    {% for event in events %}
+    <article class="activity-item">
+      <div class="activity-marker"></div>
+      <div>
+        <div class="activity-heading">
+          <span>{{ event.label }}</span>
+          <time datetime="{{ event.occurred_at }}" title="{{ event.occurred_at }}">{{ event.occurred_at|replace("T", " ")|replace("+05:30", " IST") }}</time>
+        </div>
+        {% if event.metadata.from_status or event.metadata.to_status %}
+        <div class="activity-meta">{{ event.metadata.from_status|label if event.metadata.from_status else "unset" }} -&gt; {{ event.metadata.to_status|label if event.metadata.to_status else "unset" }}</div>
+        {% endif %}
+        {% if event.note %}
+        <div class="activity-note">{{ event.note }}</div>
+        {% endif %}
+      </div>
+    </article>
+    {% else %}
+    <p class="text-muted mb-0">No activity yet.</p>
+    {% endfor %}
+  </div>
+</section>
+</div>
+
+{% if not read_only %}
+<div class="detail-actions">
+  <details class="row-actions-menu">
+    <summary class="btn btn-outline-secondary">More actions</summary>
+    <div class="row-actions-popover">
+      <form method="post" action="/applications/{{ application.id }}/duplicate"><input type="hidden" name="return_to" value="{{ return_to }}"><button type="submit">Duplicate as new</button></form>
+      {% if not application.inactive_at %}<form method="post" action="/applications/{{ application.id }}/delete" onsubmit="return confirm('Mark this application inactive?');"><input type="hidden" name="return_to" value="{{ return_to }}"><button type="submit">Mark inactive</button></form>{% endif %}
+    </div>
+  </details>
+</div>
+{% endif %}
+{% endblock %}
